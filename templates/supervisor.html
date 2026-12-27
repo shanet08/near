@@ -59,7 +59,7 @@ rows.onclick = e => {
 // Submitting one form reloads the page, which would lose unsaved edits in the other.
 const unsaved = new Set();
 document.oninput = e => unsaved.add(e.target.form);
-document.onsubmit = e => unsaved.delete(e.target);
-window.onbeforeunload = e => { if (unsaved.size) e.preventDefault(); };
+document.onsubmit = e => ![...unsaved].some(form => form !== e.target)
+  || confirm('You have unsaved changes in the other section, and they will be lost. Continue anyway?');
 </script>
 {% endblock %}

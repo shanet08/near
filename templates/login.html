@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}HR sign in{% endblock %}
+{% block main %}
+<h1>HR sign in</h1>
+<form method="post" class="narrow">
+  <label>Password <input type="password" name="password" autocomplete="current-password" required autofocus></label>
+  <button>Sign in</button>
+</form>
+{% endblock %}

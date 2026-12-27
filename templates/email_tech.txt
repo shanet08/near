@@ -1,0 +1,8 @@
+Technology request for {{ hire.name }}
+
+Job title: {{ hire.job_title }}
+Needed by: {{ hire.start_date|nice_date }}
+Requested by: {{ hire.sup_name }} ({{ hire.sup_email }})
+
+{% for key, label in tech_fields.items() %}{{ label }}: {{ tech[key] or '-' }}
+{% endfor %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set hr_page = false %}
+{% block title %}Your paperwork{% endblock %}
+{% block main %}
+<h1>Welcome, {{ hire.name }}</h1>
+{% if docs|rejectattr('received')|list %}
+<p>Please complete these before you start on <strong>{{ hire.start_date|nice_date }}</strong>. You can do them one at a time and come back to this page. Upload PDFs, Word documents or clear photos, up to 20 MB each.</p>
+{% else %}
+<p class="notice">That's everything. See you on {{ hire.start_date|nice_date }}!</p>
+{% endif %}
+{% for d in docs %}
+<section>
+  <h2>{{ d.name }}</h2>
+  {% if d.received %}<p class="done">Received</p>
+  {% else %}
+  {% if d.blank %}<p><a href="{{ url_for('blank', token=hire.token, doc_id=d.id) }}">Download the blank form</a></p>{% endif %}
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('upload', token=hire.token, doc_id=d.id) }}" class="inline">
+    <input type="file" name="file" accept="{{ accept }}" aria-label="Completed {{ d.name }}" required><button>Upload<span class="sr"> {{ d.name }}</span></button>
+  </form>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

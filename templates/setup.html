@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Standard paperwork and schedule{% endblock %}
+{% block main %}
+<h1>Standard paperwork and schedule</h1>
+<p>Changes here apply to people you add from now on.</p>
+<section>
+<h2>Paperwork every new hire completes</h2>
+<div class="scroll"><table>
+<thead><tr><th>Document</th><th>Blank form</th><th><span class="sr">Remove</span></th></tr></thead>
+<tbody>
+{% for d in docs %}
+<tr>
+  <td>{{ d.name }}</td>
+  <td>{% if d.blank %}{{ d.blank_name }}{% else %}<span class="wait">None attached</span>{% endif %}
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('set_blank', doc_id=d.id) }}" class="inline">
+      <input type="file" name="blank" aria-label="Blank form for {{ d.name }}" required><button class="plain">{{ 'Replace' if d.blank else 'Attach' }}</button></form></td>
+  <td><form method="post" action="{{ url_for('delete_standard', kind='docs', row_id=d.id) }}"><button class="link">Remove<span class="sr"> {{ d.name }}</span></button></form></td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+<h3>Add a document</h3>
+<form method="post" enctype="multipart/form-data" action="{{ url_for('add_standard_doc') }}" class="fields">
+  <label>Document name <input name="name" required></label>
+  <label>Blank form (optional) <input type="file" name="blank"></label>
+  <button>Add document</button>
+</form>
+</section>
+<section>
+<h2>Pre-built schedule items</h2>
+<p>Supervisors start with these and can change, remove or add to them. Working day 1 is the start date.</p>
+<div class="scroll"><table>
+<thead><tr><th>Working day</th><th>Time</th><th>Item</th><th><span class="sr">Remove</span></th></tr></thead>
+<tbody>
+{% for i in items %}
+<tr><td>{{ i.day }}</td><td>{{ i.time|nice_time }}</td><td>{{ i.title }}{% if i.details %}<br><small>{{ i.details }}</small>{% endif %}</td>
+<td><form method="post" action="{{ url_for('delete_standard', kind='items', row_id=i.id) }}"><button class="link">Remove<span class="sr"> {{ i.title }}</span></button></form></td></tr>
+{% endfor %}
+</tbody></table></div>
+<h3>Add a schedule item</h3>
+<form method="post" action="{{ url_for('add_standard_item') }}" class="fields">
+  <label>Working day <input type="number" name="day" min="1" max="260" value="1" required></label>
+  <label>Time <input type="time" name="time"></label>
+  <label>Item <input name="title" required></label>
+  <label>Details <input name="details"></label>
+  <button>Add item</button>
+</form>
+</section>
+{% endblock %}

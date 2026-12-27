@@ -1,0 +1,11 @@
+Hi {{ hire.sup_name }},
+
+{{ hire.name }} is joining your team as {{ hire.job_title }} on {{ hire.start_date|nice_date }}. Please do two things:
+
+  1. Fill in the technology request, so a PC or MacBook can be ordered in time.
+  2. Review the onboarding schedule we've started, add your own items, and send it to {{ hire.name }}.
+
+Both are here:
+{{ link }}
+
+This link is private to you. Please don't forward it.

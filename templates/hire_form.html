@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% set heading = 'Edit ' ~ hire.name if hire else 'Add new hire' %}
+{% block title %}{{ heading }}{% endblock %}
+{% block main %}
+<h1>{{ heading }}</h1>
+{% if not hire %}
+{% set lacking = docs|rejectattr('blank')|map(attribute='name')|list %}
+{% if lacking %}<p class="notice error">No blank form is attached for: {{ lacking|join('; ') }}. The new hire will have nothing to download for these. <a href="{{ url_for('setup') }}">Attach blank forms</a></p>{% endif %}
+{% endif %}
+<form method="post" class="narrow">
+  <fieldset><legend>Employee</legend>
+    <label>Full name <input name="name" value="{{ hire.name if hire }}" required></label>
+    <label>Personal email <input type="email" name="email" value="{{ hire.email if hire }}" required></label>
+    <label>Job title <input name="job_title" value="{{ hire.job_title if hire }}" required></label>
+    <label>Start date <input type="date" name="start_date" value="{{ hire.start_date if hire }}" required></label>
+  </fieldset>
+  <fieldset><legend>Supervisor</legend>
+    <label>Full name <input name="sup_name" value="{{ hire.sup_name if hire }}" required></label>
+    <label>Work email <input type="email" name="sup_email" value="{{ hire.sup_email if hire }}" required></label>
+  </fieldset>
+  {% if hire %}
+  <p>If you change an email address, that person is emailed a new link and the old link stops working.</p>
+  <button>Save changes</button>
+  {% else %}
+  <p>This emails the employee their paperwork, and the supervisor their technology form and schedule.</p>
+  <button>Add and send emails</button>
+  {% endif %}
+</form>
+{% endblock %}

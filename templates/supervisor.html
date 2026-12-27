@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% set hr_page = false %}
+{% block title %}Get ready for {{ hire.name }}{% endblock %}
+{% macro row(s) %}
+<tr>
+  <td><input type="date" name="date" value="{{ s.date }}" aria-label="Date" required></td>
+  <td><input type="time" name="time" value="{{ s.time }}" aria-label="Time"></td>
+  <td><input name="title" value="{{ s.title }}" aria-label="Item" required></td>
+  <td><input name="details" value="{{ s.details }}" aria-label="Details" placeholder="Who, where, what to bring"></td>
+  <td><button type="button" class="link remove">Remove</button></td>
+</tr>
+{% endmacro %}
+{% block main %}
+<h1>Get ready for {{ hire.name }}</h1>
+<p>{{ hire.job_title }}, starting <strong>{{ hire.start_date|nice_date }}</strong>. There are two things to complete.</p>
+
+<section>
+<h2>1. Technology request</h2>
+<p>{% if hire.tech %}<span class="done">Submitted.</span> Submit again to send a change.{% else %}Send this as early as you can so equipment arrives before the start date.{% endif %}</p>
+<form method="post" action="{{ url_for('save_tech', token=hire.sup_token) }}" class="narrow">
+  <fieldset><legend>Computer</legend>
+  {% for c in ['PC', 'MacBook', 'No computer needed'] %}<label class="check"><input type="radio" name="computer" value="{{ c }}" required {{ 'checked' if tech.computer == c }}> {{ c }}</label>{% endfor %}
+  </fieldset>
+  <label>External monitors <select name="monitors">{% for n in ['0', '1', '2'] %}<option {{ 'selected' if tech.monitors == n }}>{{ n }}</option>{% endfor %}</select></label>
+  <fieldset><legend>Accessories</legend>
+  {% for a in ['Docking station', 'Keyboard and mouse', 'Headset', 'Webcam', 'Mobile phone'] %}<label class="check"><input type="checkbox" name="accessories" value="{{ a }}" {{ 'checked' if a in (tech.accessories or '') }}> {{ a }}</label>{% endfor %}
+  </fieldset>
+  <label>Software and system access <textarea name="software" rows="3">{{ tech.software }}</textarea></label>
+  <label>Deliver to (office or home address) <input name="deliver_to" value="{{ tech.deliver_to }}"></label>
+  <label>Notes <textarea name="notes" rows="2">{{ tech.notes }}</textarea></label>
+  <button>Submit technology request</button>
+</form>
+</section>
+
+<section>
+<h2>2. Onboarding schedule</h2>
+<p>{% if hire.schedule_sent %}<span class="done">Last sent {{ hire.schedule_sent|nice_date }}.</span> Send again if you change it.{% else %}We've started this for you. Change anything, add your own items, then send it to {{ hire.name }}.{% endif %}</p>
+<form method="post" action="{{ url_for('save_schedule', token=hire.sup_token) }}">
+  <div class="scroll"><table class="edit">
+  <thead><tr><th>Date</th><th>Time</th><th>Item</th><th>Details</th><th><span class="sr">Remove</span></th></tr></thead>
+  <tbody id="rows">{% for s in schedule %}{{ row(s) }}{% endfor %}</tbody>
+  </table></div>
+  <p><button type="button" class="plain" id="add">Add an item</button></p>
+  <p><button name="action" value="send">Send to {{ hire.name }}</button> <button name="action" value="save" class="plain">Save draft</button></p>
+</form>
+<template id="blank">{{ row({'date': hire.start_date, 'time': '', 'title': '', 'details': ''}) }}</template>
+</section>
+<script>
+const rows = document.getElementById('rows');
+document.getElementById('add').onclick = () => {
+  rows.append(document.getElementById('blank').content.cloneNode(true));
+  rows.lastElementChild.querySelector('[name=title]').focus();
+};
+rows.onclick = e => {
+  if (!e.target.matches('.remove')) return;
+  unsaved.add(rows.closest('form'));
+  e.target.closest('tr').remove();
+};
+// Submitting one form reloads the page, which would lose unsaved edits in the other.
+const unsaved = new Set();
+document.oninput = e => unsaved.add(e.target.form);
+document.onsubmit = e => unsaved.delete(e.target);
+window.onbeforeunload = e => { if (unsaved.size) e.preventDefault(); };
+</script>
+{% endblock %}

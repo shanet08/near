@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}New hires{% endblock %}
+{% block main %}
+<header class="row"><h1>New hires</h1><a class="button" href="{{ url_for('new_hire') }}">Add new hire</a></header>
+{% if hires %}
+<div class="scroll"><table>
+<thead><tr><th>Name</th><th>Starts</th><th>Paperwork</th><th>Technology form</th><th>Schedule</th></tr></thead>
+<tbody>
+{% for h in hires %}
+<tr>
+  <td><a href="{{ url_for('show_hire', hire_id=h.id) }}">{{ h.name }}</a><br><small>{{ h.job_title }}</small></td>
+  <td>{{ h.start_date|nice_date }}</td>
+  <td>{% if h.done == h.total %}<span class="done">Complete</span>{% else %}<span class="{{ 'late' if h.start_date <= today else 'wait' }}">{{ h.done }} of {{ h.total }} received</span>{% endif %}</td>
+  <td>{% if h.tech %}<span class="done">Received</span>{% else %}<span class="{{ 'late' if h.start_date <= today else 'wait' }}">Waiting</span>{% endif %}</td>
+  <td>{% if h.schedule_sent %}<span class="done">Sent</span>{% else %}<span class="{{ 'late' if h.start_date <= today else 'wait' }}">{{ 'Draft' if h.schedule else 'Not started' }}</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}
+<p>No one is being onboarded yet. Before adding your first new hire, <a href="{{ url_for('setup') }}">attach your blank forms</a>.</p>
+{% endif %}
+{% endblock %}

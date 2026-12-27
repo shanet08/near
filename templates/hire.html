@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ hire.name }}{% endblock %}
+{% block main %}
+<header class="row"><h1>{{ hire.name }}</h1><a class="button plain" href="{{ url_for('edit_hire', hire_id=hire.id) }}">Edit details</a></header>
+<p>{{ hire.job_title }}, starting {{ hire.start_date|nice_date }}. {{ hire.email }}<br>
+Supervisor: {{ hire.sup_name }}, {{ hire.sup_email }}</p>
+
+<section>
+<h2>Paperwork</h2>
+<div class="scroll"><table>
+<tbody>
+{% for d in docs %}
+<tr>
+  <td>{{ d.name }}</td>
+  <td>{% if d.received %}<span class="done">Received {{ d.received|nice_date }}</span>{% else %}<span class="wait">Waiting</span>{% endif %}</td>
+  <td>{% if d.file %}<a href="{{ url_for('doc_file', doc_id=d.id) }}">Download<span class="sr"> {{ d.name }}</span></a>{% endif %}</td>
+  <td>
+  {% if d.received %}
+    <form method="post" action="{{ url_for('reopen', doc_id=d.id) }}" onsubmit="return confirm('Ask for this document again? Any uploaded copy will be deleted.')"><button class="link">Ask again<span class="sr"> for {{ d.name }}</span></button></form>
+  {% else %}
+    <form method="post" action="{{ url_for('mark_received', doc_id=d.id) }}"><button class="link">Mark received<span class="sr">: {{ d.name }}</span></button></form>
+  {% endif %}
+  </td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% if docs|rejectattr('received')|list %}
+<p>{% if hire.last_emailed %}Last emailed {{ hire.last_emailed|nice_date }}.{% else %}Not emailed yet.{% endif %} Reminders go out automatically until everything is received.</p>
+<form method="post" action="{{ url_for('email_now', hire_id=hire.id, who='employee') }}"><button class="plain">Email {{ hire.name }} now</button></form>
+{% endif %}
+<label>Employee's private link <input readonly value="{{ base_url }}/paperwork/{{ hire.token }}" onfocus="this.select()"></label>
+</section>
+
+<section>
+<h2>Technology request</h2>
+{% if tech %}
+<dl>{% for key, label in tech_fields.items() if tech[key] %}<dt>{{ label }}</dt><dd>{{ tech[key] }}</dd>{% endfor %}</dl>
+{% else %}<p>Waiting for {{ hire.sup_name }}.</p>{% endif %}
+</section>
+
+<section>
+<h2>Onboarding schedule</h2>
+<p>{% if hire.schedule_sent %}Last sent to {{ hire.name }} {{ hire.schedule_sent|nice_date }}.{% elif schedule %}Draft saved, not sent yet.{% else %}Not started.{% endif %}</p>
+{% if schedule %}
+<div class="scroll"><table><tbody>
+{% for s in schedule %}<tr><td>{{ s.date|nice_date }}</td><td>{{ s.time|nice_time }}</td><td>{{ s.title }}{% if s.details %}<br><small>{{ s.details }}</small>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+</section>
+
+<section>
+<h2>Supervisor's link</h2>
+<form method="post" action="{{ url_for('email_now', hire_id=hire.id, who='supervisor') }}"><button class="plain">Email {{ hire.sup_name }} now</button></form>
+<label>Supervisor's private link <input readonly value="{{ base_url }}/supervisor/{{ hire.sup_token }}" onfocus="this.select()"></label>
+</section>
+
+<section>
+<h2>Delete</h2>
+<p>Permanently deletes this person, their uploaded paperwork and their links, and stops reminders. Download anything you need to keep first.</p>
+<form method="post" action="{{ url_for('delete_hire', hire_id=hire.id) }}" onsubmit="return confirm('Permanently delete this person and all their uploaded paperwork?')"><button class="danger">Delete {{ hire.name }}</button></form>
+</section>
+{% endblock %}

@@ -1,0 +1,11 @@
+Hi {{ hire.name }},
+
+Here is your onboarding schedule. We're looking forward to working with you!
+{% for day, items in schedule|groupby('date') %}
+{{ day|nice_date }}
+{% for s in items %}  {{ s.time|nice_time }} - {{ s.title }}{% if s.details %} ({{ s.details }}){% endif %}
+
+{% endfor %}{% endfor %}
+Questions? Just reply to this email.
+
+{{ hire.sup_name }}

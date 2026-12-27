@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Onboarding{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.hr and hr_page is not defined %}
+<nav aria-label="Main">
+  <a href="{{ url_for('dashboard') }}">New hires</a>
+  <a href="{{ url_for('setup') }}">Standard paperwork and schedule</a>
+  <form method="post" action="{{ url_for('logout') }}"><button class="link">Sign out</button></form>
+</nav>
+{% endif %}
+<main>
+{% for kind, text in get_flashed_messages(with_categories=true) %}
+<p class="notice {{ kind }}" role="{{ 'alert' if kind == 'error' else 'status' }}">{{ text }}</p>
+{% endfor %}
+{% block main %}{% endblock %}
+</main>
+</body>
+</html>
